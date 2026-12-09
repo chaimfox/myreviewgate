@@ -78,6 +78,7 @@ export async function POST(req) {
     google_review_url: googleUrl || null,
     owner_email: email,
     status: 'approved',
+    billing_status: 'pending_payment',
     type: branches > 1 ? 'chain' : 'single',
     max_locations: branches,
     location_slug_prefix: branches > 1 ? slug : null,

@@ -23,7 +23,7 @@ describe('POST /api/register/store', () => {
     const r = await register({ ...base, branchCount: 3, replyProfile: { tone: 'warm', signature: 'צוות הרצל', contact: 'WhatsApp: 050' } })
     expect(r.status).toBe(200)
     const [store] = db.tables.stores
-    expect(store).toMatchObject({ user_id: 'u1', status: 'approved', type: 'chain', max_locations: 3,
+    expect(store).toMatchObject({ user_id: 'u1', status: 'approved', billing_status: 'pending_payment', type: 'chain', max_locations: 3,
       reply_profile: { tone: 'warm', signature: 'צוות הרצל', contact: 'WhatsApp: 050' } })
     expect(store.location_slug_prefix).toBe(store.slug)
     expect(db.tables.google_oauth_tokens[0]).toMatchObject({ store_id: store.id, refresh_token: 'rt', google_location_name: 'accounts/1/locations/9' })

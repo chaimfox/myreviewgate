@@ -16,6 +16,7 @@ import BranchStats from '@/components/BranchStats'
 import BulkBranchEdit from '@/components/BulkBranchEdit'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import Logo from '@/components/Logo'
+import PayScreen, { ManageSubscription, needsPayment } from '@/components/PayScreen'
 import { allRows } from '@/lib/allRows'
 import Image from 'next/image'
 
@@ -287,7 +288,7 @@ function DashboardPage() {
       // Use public client — RLS will allow reading their own location
       const { data: loc } = await supabase
         .from('locations')
-        .select('*, stores(id, name, logo_url, google_review_url, custom_links, status, type, slug)')
+        .select('*, stores(id, name, logo_url, google_review_url, custom_links, status, billing_status, type, slug)')
         .eq('id', user._location_id)
         .single()
 
@@ -477,6 +478,8 @@ function DashboardPage() {
       <button onClick={handleLogout} className="text-sm text-slate-500 underline">התנתק</button>
     </div>
   )
+
+  if (needsPayment(store)) return <PayScreen store={store} paid={searchParams.get('paid') === '1'} onRefresh={fetchData} onLogout={handleLogout} />
 
   /* ── filter by date range ── */
   const rangeStart = (() => {
@@ -1206,6 +1209,7 @@ function DashboardPage() {
           {/* ── SETTINGS ── */}
           {activeTab === 'settings' && (
             <div className="max-w-lg flex flex-col gap-4">
+              {store.polar_customer_id && !store._is_branch_manager && <ManageSubscription />}
               {(() => {
                 const nfcSlug = selectedLocation ? selectedLocation.slug : store.slug
                 const nfcUrl  = `https://myreviewgate.com/${nfcSlug}`
