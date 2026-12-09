@@ -12,7 +12,7 @@ export async function POST() {
   if (!store?.polar_customer_id) return NextResponse.json({ error: 'אין מנוי פעיל' }, { status: 404 })
 
   try {
-    return NextResponse.json({ url: await portalUrl(user.id) })
+    return NextResponse.json({ url: await portalUrl(store.polar_customer_id) })
   } catch (e) {
     console.error('polar portal failed', store.id, e.message)
     return NextResponse.json({ error: 'לא הצלחנו לפתוח את ניהול המנוי, נסו שוב' }, { status: 502 })
