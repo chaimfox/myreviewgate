@@ -30,6 +30,13 @@ describe('POST /api/register/store', () => {
     expect(db.tables.pending_google_tokens).toEqual([])
   })
 
+  it('refuses a business Google gives no review link for, with a clear reason', async () => {
+    const r = await register({ ...base, googleUrl: '' })
+    expect(r.status).toBe(400)
+    expect(r.body.error).toMatch('Google לא מאשר')
+    expect(db.tables.stores ?? []).toEqual([])
+  })
+
   it('gives two Hebrew-named businesses different addresses', async () => {
     await register(base)
     user = { id: 'u2', email: 'b@example.com' }

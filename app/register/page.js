@@ -345,9 +345,10 @@ function RegisterPageInner() {
             {!locLoading && !noLocError && locations.length > 0 && (
               <div className="flex flex-col gap-3">
                 {locations.map(loc => (
-                  <button key={loc.path} type="button" onClick={() => setSelectedLoc(loc)}
+                  <button key={loc.path} type="button" disabled={!loc.newReviewUri} onClick={() => setSelectedLoc(loc)}
                     className={`flex items-center gap-4 p-4 rounded-xl border-2 text-right transition w-full ${
-                      selectedLoc?.path === loc.path
+                      !loc.newReviewUri ? 'border-slate-200 bg-slate-50 opacity-70 cursor-not-allowed'
+                      : selectedLoc?.path === loc.path
                         ? 'border-amber-500 bg-amber-50'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}>
@@ -366,6 +367,12 @@ function RegisterPageInner() {
                           <MapPin size={11} className="text-slate-400 flex-shrink-0" />
                           <span className="text-xs text-slate-500 truncate">{[loc.street, loc.city].filter(Boolean).join(', ')}</span>
                         </div>
+                      )}
+                      {/* Google gives no review link when the business isn't verified or this account can't fully manage it. */}
+                      {!loc.newReviewUri && (
+                        <p className="text-xs text-red-500 mt-1.5 leading-relaxed">
+                          Google לא מאשר לחשבון הזה לנהל את העסק. ודאו שהעסק מאומת ושאתם בעלים או מנהלים שלו ב-Google Business, או התחברו עם החשבון שמנהל את העסק.
+                        </p>
                       )}
                     </div>
                     {selectedLoc?.path === loc.path && <CheckCircle size={18} className="text-amber-500 flex-shrink-0" />}

@@ -32,6 +32,9 @@ export async function POST(req) {
   if (locationPath && !/^accounts\/[^/]+\/locations\/[^/]+$/.test(locationPath)) {
     return NextResponse.json({ error: 'עסק לא תקין' }, { status: 400 })
   }
+  if (!googleUrl) {
+    return NextResponse.json({ error: 'Google לא מאשר לחשבון הזה לנהל את העסק. ודאו שהעסק מאומת ושאתם בעלים או מנהלים שלו, או התחברו עם החשבון שמנהל אותו.' }, { status: 400 })
+  }
   if (googleUrl && !/^https:\/\/\S+$/.test(googleUrl)) {
     return NextResponse.json({ error: 'קישור ביקורת לא תקין' }, { status: 400 })
   }
