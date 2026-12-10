@@ -14,6 +14,7 @@ import WhatsAppAlerts from '@/components/WhatsAppAlerts'
 import ReviewsInbox from '@/components/ReviewsInbox'
 import BranchStats from '@/components/BranchStats'
 import BulkBranchEdit from '@/components/BulkBranchEdit'
+import GoogleBusiness from '@/components/GoogleBusiness'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import Logo from '@/components/Logo'
 import PayScreen, { ManageSubscription, needsPayment } from '@/components/PayScreen'
@@ -157,6 +158,7 @@ function Sidebar({ active, setActive, onLogout, isChain }) {
     { id: 'overview',    label: 'דשבורד',      icon: Home },
     ...(isChain ? [{ id: 'locations', label: 'סניפים', icon: MapPin }] : []),
     { id: 'all_reviews', label: 'כל הביקורות', icon: Star },
+    { id: 'gprofile',    label: 'פרופיל Google', icon: Store },
     { id: 'support',     label: 'צור קשר',      icon: Mail },
     { id: 'settings',    label: 'הגדרות',       icon: Settings },
   ]
@@ -556,7 +558,7 @@ function DashboardPage() {
         <header className="bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between" dir="rtl">
           <div>
             <h1 className="text-lg font-black text-slate-900">
-              {activeTab === 'overview' ? 'דשבורד' : activeTab === 'locations' ? 'סניפים' : activeTab === 'all_reviews' ? 'כל הביקורות' : activeTab === 'support' ? 'צור קשר' : 'הגדרות'}
+              {activeTab === 'overview' ? 'דשבורד' : activeTab === 'locations' ? 'סניפים' : activeTab === 'all_reviews' ? 'כל הביקורות' : activeTab === 'gprofile' ? 'פרופיל Google' : activeTab === 'support' ? 'צור קשר' : 'הגדרות'}
             </h1>
             <p className="text-xs text-slate-400">{today}</p>
           </div>
@@ -1206,6 +1208,10 @@ function DashboardPage() {
             </div>
           )}
 
+          {activeTab === 'gprofile' && (
+            <GoogleBusiness store={store} locations={locations} isBranchManager={isBranchManager} />
+          )}
+
           {/* ── SETTINGS ── */}
           {activeTab === 'settings' && (
             <div className="max-w-lg flex flex-col gap-4">
@@ -1295,6 +1301,7 @@ function DashboardPage() {
           { id:'overview',    icon: Home,              label:'דשבורד' },
           ...(store?.type === 'chain' ? [{ id:'locations', icon: MapPin, label:'סניפים' }] : []),
           { id:'all_reviews', icon: Star,              label:'ביקורות' },
+          { id:'gprofile',    icon: Store,             label:'פרופיל' },
           { id:'support',     icon: Mail,              label:'צור קשר' },
           { id:'settings',    icon: Settings,          label:'הגדרות' },
         ].map(({ id, icon: Icon, label }) => (
