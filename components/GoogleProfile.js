@@ -11,6 +11,61 @@ const DAYS = [
 
 const weekFrom = (hours) => Object.fromEntries(DAYS.map(([d]) => [d, hours.filter(h => h.day === d).map(h => ({ open: h.open, close: h.close }))]))
 const hoursFrom = (week) => DAYS.flatMap(([d]) => week[d].map(r => ({ day: d, open: r.open, close: r.close })))
+const SHORT = { open: '08:00', close: '14:00' }
+const holidayDates = (form) => new Set((form.holidays ?? []).map(h => h.date))
+const fmtDate = d => { const [y, m, day] = d.split('-'); return `${Number(day)}.${Number(m)}.${y}` }
+const weekday = d => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'long' })
+
+// Israeli holidays from the Hebrew calendar: closed, a short day, or regular hours, one tap each.
+function HolidayHours({ holidays, special, onChange }) {
+  const at = d => special.find(s => s.date === d)
+  const put = (date, entry) => onChange([...special.filter(s => s.date !== date), ...(entry ? [{ date, ...entry }] : [])])
+  const missing = holidays.filter(h => h.suggest !== 'regular' && !at(h.date))
+  const t = 'border border-slate-200 rounded-lg px-1.5 py-1 text-xs focus:outline-none focus:border-amber-400'
+  return (
+    <div className="border border-amber-100 bg-amber-50/40 rounded-xl p-3 flex flex-col gap-1">
+      <div className="flex items-center justify-between mb-1">
+        <p className="text-sm font-bold text-slate-700">חגים קרובים 🇮🇱</p>
+        {missing.length > 0 && (
+          <button onClick={() => onChange([...special, ...missing.map(h => ({ date: h.date, ...(h.suggest === 'closed' ? { closed: true } : SHORT) }))])}
+            className="text-xs font-bold text-white bg-amber-500 hover:bg-amber-400 rounded-lg px-3 py-1.5">
+            החל המלצה על {missing.length} ימים
+          </button>
+        )}
+      </div>
+      {holidays.map(h => {
+        const cur = at(h.date)
+        const mode = !cur ? 'regular' : cur.closed ? 'closed' : 'short'
+        return (
+          <div key={h.date} className="flex flex-wrap items-center gap-2 py-1.5 border-b border-amber-100/70 last:border-0">
+            <div className="w-44">
+              <p className="text-sm font-semibold text-slate-800">{h.name}</p>
+              <p className="text-[11px] text-slate-400">{weekday(h.date)} · {fmtDate(h.date)}</p>
+            </div>
+            <div className="flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
+              {[['closed', 'סגור'], ['short', 'מקוצר'], ['regular', 'רגיל']].map(([m, label]) => (
+                <button key={m} onClick={() => put(h.date, m === 'closed' ? { closed: true } : m === 'short' ? (cur && !cur.closed ? { open: cur.open, close: cur.close } : SHORT) : null)}
+                  className={`px-2.5 py-1 rounded-md font-bold ${mode === m ? 'bg-slate-900 text-white' : 'text-slate-500'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {mode === 'short' && (
+              <span className="flex items-center gap-1" dir="ltr">
+                <input type="time" value={cur.open} className={t} onChange={e => put(h.date, { open: e.target.value, close: cur.close })} />–
+                <input type="time" value={cur.close} className={t} onChange={e => put(h.date, { open: cur.open, close: e.target.value })} />
+              </span>
+            )}
+            {mode === 'regular' && h.suggest !== 'regular' && (
+              <span className="text-[11px] text-amber-700">מומלץ: {h.suggest === 'closed' ? 'סגור' : 'מקוצר'}</span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 const allDay = (r) => r.open === '00:00' && (r.close === '24:00' || r.close === '00:00')
 
 function Section({ title, hint, children }) {
@@ -78,7 +133,8 @@ export default function GoogleProfile({ locationId }) {
     const out = {}
     const h = hoursFrom(form.week)
     if (JSON.stringify(h) !== JSON.stringify(hoursFrom(saved.week))) out.hours = h
-    if (JSON.stringify(form.specialHours) !== JSON.stringify(saved.specialHours)) out.specialHours = form.specialHours.filter(s => s.date)
+    const byDate = l => JSON.stringify([...l].filter(x => x.date).sort((a, b) => a.date.localeCompare(b.date)))
+    if (byDate(form.specialHours) !== byDate(saved.specialHours)) out.specialHours = form.specialHours.filter(s => s.date)
     if (form.phone.trim() !== saved.phone) out.phone = form.phone.trim()
     if (form.website.trim() !== saved.website) out.website = form.website.trim()
     if (form.description.trim() !== saved.description.trim()) out.description = form.description.trim()
@@ -205,7 +261,11 @@ export default function GoogleProfile({ locationId }) {
           </Section>
 
           <Section title="שעות מיוחדות" hint="חגים, ימי סגירה ושעות שונות בתאריך מסוים. רק תאריכים עתידיים מוצגים.">
-            {form.specialHours.map((s, i) => (
+            {form.holidays?.length > 0 && (
+              <HolidayHours holidays={form.holidays} special={form.specialHours} onChange={list => set({ specialHours: list })} />
+            )}
+            {form.specialHours.length > 0 && <p className="text-xs font-bold text-slate-500 mt-1">תאריכים נוספים</p>}
+            {form.specialHours.map((s, i) => holidayDates(form).has(s.date) ? null : (
               <div key={i} className="flex flex-wrap items-center gap-2">
                 <input type="date" value={s.date} className={time}
                   onChange={e => set({ specialHours: form.specialHours.map((x, j) => j === i ? { ...x, date: e.target.value } : x) })} />

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { svc, readLocation, googleLocationPatch, patchLocation } from '@/lib/google'
 import { profileTarget, googleError } from '@/lib/profileTarget'
+import { upcomingHolidays } from '@/lib/holidays'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +19,7 @@ export async function GET(req) {
   const t = await target(req, new URL(req.url).searchParams.get('locationId'))
   if (t.error) return NextResponse.json({ error: t.error }, { status: t.status })
   try {
-    return NextResponse.json(await readLocation(t.tokenRow, t.path))
+    return NextResponse.json({ ...(await readLocation(t.tokenRow, t.path)), holidays: upcomingHolidays(180) })
   } catch (e) {
     console.error('google profile read failed', t.path, e)
     return NextResponse.json({ error: googleError(e) }, { status: 502 })
